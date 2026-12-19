@@ -1,3 +1,15 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-dark.svg">
+  <img src="docs/assets/banner-hero-light.svg" alt="fbr-collections: compact data structures in pure Go, one module each." width="100%">
+</picture>
+
+<p align="center">
+  <a href="#marisa">marisa</a> &nbsp;·&nbsp;
+  <a href="#eliasfano">eliasfano</a> &nbsp;·&nbsp;
+  <a href="#development">Development</a> &nbsp;·&nbsp;
+  <a href="#license">License</a>
+</p>
+
 # fbr-collections
 
 Compact data structures and the algorithms behind them, in pure Go: no
@@ -16,6 +28,11 @@ go get github.com/NSXBet/fbr-collections/pkg/eliasfano
 
 While the repository is private, set
 `GOPRIVATE=github.com/NSXBet/*` and give git access to GitHub.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-marisa-dark.svg">
+  <img src="docs/assets/section-marisa-light.svg" alt="marisa" width="100%">
+</picture>
 
 ## marisa
 
@@ -43,6 +60,11 @@ t2, err := marisa.Load(data) // checks the whole structure, then uses data in pl
 ```
 
 ### How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-marisa-dark.svg">
+  <img src="docs/assets/diagram-marisa-light.svg" alt="Patricia trie for app, apple, apply and applesauce. Apple lookup highlighted. LOUDS groups in breadth-first order: 10 10 110 10 0 0. Storage root sentinel omitted." width="100%">
+</picture>
 
 - **Patricia trie in LOUDS order.** Nodes are numbered breadth first. One
   bit vector spells the tree: for each node, a 1 per child, then a 0. The
@@ -114,6 +136,11 @@ machines and copies it on big-endian ones. It is not the C++ library's
 format. A trie holds up to 2³² − 2 nodes per level and a tail of up to
 4 GiB. `Trie` is immutable and safe for concurrent use.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-eliasfano-dark.svg">
+  <img src="docs/assets/section-eliasfano-light.svg" alt="eliasfano" width="100%">
+</picture>
+
 ## eliasfano
 
 A static, non-decreasing sequence of `uint64` values in Elias-Fano form
@@ -137,6 +164,11 @@ s, err := eliasfano.Load(b) // checks the structure; broken structure is an erro
 ```
 
 ### How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-eliasfano-dark.svg">
+  <img src="docs/assets/diagram-eliasfano-light.svg" alt="README sequence 3, 3, 9, 40, 1 &lt;&lt; 40 splits into 37-bit lows and highs 0, 0, 0, 0, 8. Unary high bits: 11110000000010; bit positions increase left to right." width="100%">
+</picture>
 
 Each value splits into its low `l = ⌊log₂(max/n)⌋` bits and the rest. The low
 parts sit packed, `l` bits each. The high parts go in unary into a bit
@@ -173,6 +205,11 @@ no checksum: damage that keeps the structure valid, such as a flipped low
 bit, changes values silently, so check the bytes' integrity first when that
 matters. `Seq` is immutable and safe for concurrent use.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-development-dark.svg">
+  <img src="docs/assets/section-development-light.svg" alt="Development" width="100%">
+</picture>
+
 ## Development
 
 Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
@@ -193,6 +230,11 @@ with `-update` after changing the layout.
 
 `apps/bench` depends on the C++ port (this repository's history at
 `06c70ce`) and on vellum; it is not part of CI.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-license-dark.svg">
+  <img src="docs/assets/section-license-light.svg" alt="License" width="100%">
+</picture>
 
 ## License
 
