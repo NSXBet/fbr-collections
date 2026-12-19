@@ -2,20 +2,26 @@
 
 Compact data structures and the algorithms behind them, in pure Go: no
 cgo, no dependencies. Each one is its own Go module under `pkg/`, versioned
-and imported on its own.
-
-More will join them under `pkg/` as they are needed.
+and imported on its own; more will join them as they are needed.
 
 | Package | What it is |
 |---|---|
 | [`pkg/marisa`](pkg/marisa) | MARISA trie: a static, space-efficient string dictionary |
 | [`pkg/eliasfano`](pkg/eliasfano) | Elias-Fano: a static, compressed sequence of sorted integers |
 
+```sh
+go get github.com/NSXBet/fbr-collections/pkg/marisa
+go get github.com/NSXBet/fbr-collections/pkg/eliasfano
+```
+
+While the repository is private, set
+`GOPRIVATE=github.com/NSXBet/*` and give git access to GitHub.
+
 ## marisa
 
 A static, space-efficient string dictionary for Go: a MARISA trie
 (Matching Algorithm with Recursively Implemented StorAge), written from the
-published design in pure Go, with no cgo and no dependencies.
+published design.
 
 It maps each key of a fixed set to an ID in `[0, n)` and back. It answers
 exact lookups, the keys that are prefixes of a string, the keys that start
@@ -65,8 +71,8 @@ t2, err := marisa.Load(data) // checks the whole structure, then uses data in pl
     sibling and binary-searches wide nodes, and `WithPrefix` and `All`
     yield keys in byte order;
   - `Load` validates every vector, index, link and cache entry, so a trie it
-    returns cannot panic or loop on damaged input (fuzzed, and checked on
-    every truncation and thousands of bit flips);
+    returns cannot panic or loop on damaged input (checked on truncations
+    every few bytes and 3,000 random bit flips);
   - `EqualFold` walks both cases of each byte with pruning, linear in the
     key length.
 
@@ -90,8 +96,10 @@ bigger cache save time.
 
 ### Command line
 
+From a clone (the CLI is not released yet):
+
 ```sh
-go install github.com/NSXBet/fbr-collections/apps/cli/cmd/marisa@latest
+go install ./apps/cli/cmd/marisa
 marisa build -o words.dic /usr/share/dict/words
 echo apple | marisa lookup words.dic
 marisa predict -n 5 words.dic <<< app
@@ -142,8 +150,8 @@ zeros, then count bits a word at a time.
 
 ### Size and speed
 
-One million values below 2³⁶ on an Apple M4 Pro
-(`go test -bench . ./pkg/eliasfano`):
+One million random values below 2³⁶ on an Apple M4 Pro, Go 1.25
+(`go test -bench . ./pkg/eliasfano`; size from `MarshalBinary`):
 
 | | |
 |---|---:|
