@@ -180,10 +180,16 @@ Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
 
 ```sh
 mise run install   # bun install: turbo
-mise run ci        # lint and test every module, through turbo
+mise run ci        # lint, test and build every module and app, through turbo
+mise run docs      # the docs site (apps/docs) with live reload
 mise run fuzz      # FuzzNew and FuzzLoad of pkg/eliasfano
 mise run compare -- /usr/share/dict/words
 ```
+
+`apps/docs` is a Vite + React site that explains the structures in stepped
+figures. They are drawn from `pkg/marisa/testdata/explain.json`, a dump of a
+real trie that `go test -run TestExplain` keeps in step with the code; run it
+with `-update` after changing the layout.
 
 `apps/bench` depends on the C++ port (this repository's history at
 `06c70ce`) and on vellum; it is not part of CI.

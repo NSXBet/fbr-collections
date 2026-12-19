@@ -6,6 +6,11 @@
   },
   "tasks": {
     "test": {},
-    "lint": {}
+    "lint": {},
+    "build": {
+      "outputs": [
+        "dist/**"
+      ]
+    }
   }
 }

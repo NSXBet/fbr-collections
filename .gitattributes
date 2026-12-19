@@ -1,0 +1,2 @@
+# Golden files compared byte for byte: keep LF on every checkout, Windows included.
+pkg/*/testdata/** text eol=lf

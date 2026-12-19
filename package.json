@@ -4,9 +4,14 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "test": "turbo run test",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "build": "turbo run build",
+    "dev:docs": "bun run --cwd apps/docs dev"
   },
   "devDependencies": {
     "turbo": "2.11.13"
-  }
+  },
+  "workspaces": [
+    "apps/docs"
+  ]
 }

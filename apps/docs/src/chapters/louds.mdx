@@ -1,0 +1,32 @@
+import { LoudsFigure } from "../components/LoudsFigure";
+
+# How the MARISA trie works
+
+<p className="lede">
+A MARISA trie keeps a set of strings in a fraction of their size and still looks one up quickly. On the
+229,306 npm package names it takes 1.45 MB, against 4.99 MB of text, and a lookup averages about 0.7 µs
+(Apple M-series, <code>CacheDivisor: 128</code>; see the README's size and speed table). This page shows how,
+one step at a time, on a real trie built by <code>pkg/marisa</code>.
+</p>
+
+## A tree as a string of bits
+
+A trie is a tree: each key is a path from the root, and keys that share a prefix share the start of their path.
+Stored the usual way, every node holds a pointer to each child: 8 bytes apiece on a 64-bit machine, often more
+than the text the tree spells.
+
+MARISA stores the shape of the tree in about two bits per node instead, with a layout called LOUDS (level-order
+unary degree sequence). Step through it with the arrows, or click the figure and use ← and →.
+
+<LoudsFigure />
+
+Two operations make the bits navigable, with v counted from 0. **select₀(v)** finds zero number v; node v's
+children are the ones right after it. **select₁(v)** finds node v's own one, which gives its parent. Neither
+scans the bits: rank keeps one count per 512 bits (6.25%), and each select keeps a sample every 512 ones or
+zeros, then searches only the blocks between two samples. For the LOUDS bits, with both selects, the index adds
+about 12.5%.
+
+The edge strings do not live in the tree either. A one-byte edge is a label. A longer edge, such as `@babel/`, is
+stored whole, reversed, as a key of the next trie, so edges that share an ending share storage. That trie nests
+the same way, and the last level keeps its strings in a tail. On six keys the next trie is no smaller, but on a
+real set each level is a fraction of the one above: that is the *recursive* in MARISA.

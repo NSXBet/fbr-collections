@@ -13,11 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: pkg/marisa/go.mod
       - name: marisa
@@ -33,26 +33,36 @@ jobs:
         run: go vet ./... && go test ./...
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: pkg/marisa/go.mod
       - run: test -z "$(gofmt -l pkg apps)"
 
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The org allows only GitHub's and NSXBet's actions, so bun comes from npm.
+      - run: npm install --global bun@1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd apps/docs build && test -f apps/docs/dist/index.html
+      - run: bun run --cwd apps/docs build:artifact && test -f apps/docs/dist-artifact/index.html
+
   # 32-bit and big-endian: the format is little-endian on every host.
   cross:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: pkg/marisa/go.mod
       - working-directory: pkg/marisa
         run: |
           GOARCH=386 go test ./...
-          sudo apt-get install -y qemu-user >/dev/null
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y qemu-user >/dev/null
           GOARCH=s390x go test -c -o /tmp/marisa-s390x.test .
           qemu-s390x /tmp/marisa-s390x.test -test.short
       - working-directory: pkg/eliasfano

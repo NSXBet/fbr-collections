@@ -3,12 +3,12 @@ go = "1.25.0"
 bun = "1.4.5"
 
 [tasks.install]
-description = "Install turbo"
+description = "Install the JS dependencies: turbo and the docs site"
 run = "bun install --frozen-lockfile"
 
 [tasks.ci]
-description = "Lint and test every module through turbo"
-run = "bunx turbo run lint test"
+description = "Lint, test and build every module and app through turbo"
+run = "bunx turbo run lint test build"
 
 [tasks.test]
 description = "Vet and test the libraries and the CLI"
@@ -17,6 +17,11 @@ run = [
   "cd pkg/marisa && go vet ./... && go test -race ./...",
   "cd apps/cli && go vet ./... && go test ./...",
 ]
+
+[tasks.docs]
+description = "Serve the docs site with live reload"
+dir = "apps/docs"
+run = "bun run dev"
 
 [tasks.fmt]
 description = "Format the Go code"
