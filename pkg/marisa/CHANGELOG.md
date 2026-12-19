@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/NSXBet/fbr-collections/compare/pkg/marisa/v0.1.1...pkg/marisa/v0.1.2) (2026-12-19)
+
+
+### Performance
+
+* **marisa:** read each level-0 link once while checking a trie ([#3](https://github.com/NSXBet/fbr-collections/issues/3)) ([8edc712](https://github.com/NSXBet/fbr-collections/commit/8edc712c149c623052e6d7238a26083622c30adb))
+
 ## [0.1.1](https://github.com/NSXBet/fbr-collections/compare/pkg/marisa/v0.1.0...pkg/marisa/v0.1.1) (2026-12-19)
 
 
