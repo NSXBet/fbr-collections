@@ -238,7 +238,11 @@ func (d *decoder) bitvec(withSel0, withSel1 bool) bitvec {
 		d.fail("bits set past the end of a bit vector")
 		return v
 	}
-	for _, w := range v.words[v.n>>6+1:] {
+	start := v.n >> 6 // n+63 could wrap on a 32-bit int
+	if v.n&63 != 0 {
+		start++ // the partial last word is checked above
+	}
+	for _, w := range v.words[start:] {
 		if w != 0 {
 			d.fail("bits set past the end of a bit vector")
 			return v
@@ -480,8 +484,9 @@ func (t *Trie) checkOrder() error {
 	}
 	for L := range t.levels {
 		lv := &t.levels[L]
-		if len(lv.cache) > 0 && lv.up != (L > 0) {
-			// child reads level 0 down and matchUp reads the others up.
+		if lv.up != (L > 0 && len(lv.cache) > 0) && (lv.up || len(lv.cache) > 0) {
+			// child reads level 0 down and matchUp reads the others up; up
+			// with no cache would index an empty one.
 			return fmt.Errorf("level %d: cache in the wrong direction", L)
 		}
 		for _, e := range lv.cache {

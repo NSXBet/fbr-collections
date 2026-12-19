@@ -104,3 +104,33 @@ func TestDamaged(t *testing.T) {
 		try(fmt.Sprintf("flip %d (#%d)", p, i), b)
 	}
 }
+
+// A bit vector whose length fills its last word must have no bit after it:
+// the index would count it as a key that no walk reaches.
+func TestBitvecPaddingAfterAWholeWord(t *testing.T) {
+	v := bitvec{n: 64, words: make([]uint64, 8)}
+	v.words[0] = 1
+	v.words[1] = 1 // past n
+	v.index(false, false)
+	var e encoder
+	e.bitvec(&v)
+	d := decoder{b: e.b}
+	d.bitvec(false, false)
+	if d.err == nil {
+		t.Fatal("decoded a bit vector with a bit past its end")
+	}
+}
+
+// A level marked as reading its cache upward must hold one: lookups below
+// level 0 index the cache whenever the mark is set.
+func TestUpwardMarkWithoutCache(t *testing.T) {
+	tr, err := Build(randomKeys(rand.New(rand.NewPCG(7, 8)), 300, "abc", 12), &Options{Levels: 3})
+	if err != nil || len(tr.levels) < 2 {
+		t.Fatal(err, len(tr.levels))
+	}
+	tr.levels[1].up, tr.levels[1].cache = true, nil
+	b, _ := tr.MarshalBinary()
+	if _, err := Load(b); !errors.Is(err, ErrFormat) {
+		t.Fatalf("Load = %v, want ErrFormat", err)
+	}
+}
