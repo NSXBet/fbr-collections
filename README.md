@@ -133,7 +133,7 @@ s.Contains(41)          // false
 for i, v := range s.All() { ... }
 
 b, _ := s.MarshalBinary()
-s, err := eliasfano.Load(b) // checks every invariant; damaged data is an error
+s, err := eliasfano.Load(b) // checks the structure; broken structure is an error
 ```
 
 ### How it works
@@ -168,8 +168,10 @@ bound is 2 + log₂(2³²/10⁵) ≈ 17.4.
 The encoding is little-endian: a header (magic, count, high-bit length, low
 width) and the two arrays of 64-bit words. `Load` copies the words, rebuilds
 the select samples and checks the sizes, the bit counts, the padding and
-that values never decrease, so a damaged input never yields a sequence that
-panics or answers wrong. `Seq` is immutable and safe for concurrent use.
+that values never decrease, so a sequence it returns never panics. There is
+no checksum: damage that keeps the structure valid, such as a flipped low
+bit, changes values silently, so check the bytes' integrity first when that
+matters. `Seq` is immutable and safe for concurrent use.
 
 ## Development
 

@@ -150,8 +150,8 @@ func (s *Seq) low(i int) uint64 {
 	if s.l == 0 {
 		return 0
 	}
-	off := uint(i) * s.l
-	w, b := off/64, off%64
+	off := uint64(i) * uint64(s.l) // uint64: n*l passes 2^32 bits on 32-bit hosts
+	w, b := off/64, uint(off%64)
 	v := s.lows[w] >> b
 	if b+s.l > 64 {
 		v |= s.lows[w+1] << (64 - b)
@@ -163,8 +163,8 @@ func (s *Seq) setLow(i int, v uint64) {
 	if s.l == 0 {
 		return
 	}
-	off := uint(i) * s.l
-	w, b := off/64, off%64
+	off := uint64(i) * uint64(s.l) // uint64: n*l passes 2^32 bits on 32-bit hosts
+	w, b := off/64, uint(off%64)
 	s.lows[w] |= v << b
 	if b+s.l > 64 {
 		s.lows[w+1] |= v >> (64 - b)
@@ -273,8 +273,10 @@ func (s *Seq) MarshalBinary() ([]byte, error) { return s.AppendBinary(nil) }
 var ErrFormat = errors.New("eliasfano: invalid data")
 
 // Load decodes a sequence written by AppendBinary. It copies what it needs
-// from data and checks every invariant, so a damaged input returns an error
-// rather than a sequence that panics or answers wrong.
+// from data and checks every structural invariant, so a sequence it returns
+// never panics and never decreases. The format has no checksum: damage that
+// keeps the structure valid, such as a flipped low bit, changes values
+// silently. Check the bytes' integrity first when that matters.
 func Load(data []byte) (*Seq, error) {
 	if len(data) < headerSize || string(data[:8]) != magic {
 		return nil, fmt.Errorf("%w: bad header", ErrFormat)
@@ -314,7 +316,7 @@ func Load(data []byte) (*Seq, error) {
 	}
 	if s.l > 0 && s.n > 0 {
 		// Bits of the last low word past n*l must be zero.
-		if used := uint(s.n) * s.l % 64; used != 0 && s.lows[lw-1]>>used != 0 {
+		if used := uint(uint64(s.n) * uint64(s.l) % 64); used != 0 && s.lows[lw-1]>>used != 0 {
 			return nil, fmt.Errorf("%w: stray low bits", ErrFormat)
 		}
 	}
