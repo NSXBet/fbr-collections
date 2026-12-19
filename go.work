@@ -3,5 +3,6 @@ go 1.25.0
 use (
 	./apps/bench
 	./apps/cli
+	./pkg/eliasfano
 	./pkg/marisa
 )

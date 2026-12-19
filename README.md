@@ -4,12 +4,12 @@ Compact data structures and the algorithms behind them, in pure Go: no
 cgo, no dependencies. Each one is its own Go module under `pkg/`, versioned
 and imported on its own.
 
-Today the repo holds one structure, the MARISA trie. More will join it
-under `pkg/` as they are needed.
+More will join them under `pkg/` as they are needed.
 
 | Package | What it is |
 |---|---|
 | [`pkg/marisa`](pkg/marisa) | MARISA trie: a static, space-efficient string dictionary |
+| [`pkg/eliasfano`](pkg/eliasfano) | Elias-Fano: a static, compressed sequence of sorted integers |
 
 ## marisa
 
@@ -106,6 +106,63 @@ machines and copies it on big-endian ones. It is not the C++ library's
 format. A trie holds up to 2³² − 2 nodes per level and a tail of up to
 4 GiB. `Trie` is immutable and safe for concurrent use.
 
+## eliasfano
+
+A static, non-decreasing sequence of `uint64` values in Elias-Fano form
+(Elias 1974, Fano 1971): about 2 + log₂(max/n) bits per value, against 64
+for a plain slice. Use it for sorted offsets, row ends, posting lists, or any
+monotone column you would otherwise store as `[]uint64`.
+
+```go
+import "github.com/NSXBet/fbr-collections/pkg/eliasfano"
+
+s, _ := eliasfano.New([]uint64{3, 3, 9, 40, 1 << 40}) // must not decrease
+s.Get(2)                // 9
+s.NextGEQ(10)           // 3, 40, true: first value at or above 10
+s.PrevLEQ(10)           // 2, 9, true: last value at or below 10
+s.Rank(40)              // 3 values below 40
+s.Contains(41)          // false
+for i, v := range s.All() { ... }
+
+b, _ := s.MarshalBinary()
+s, err := eliasfano.Load(b) // checks every invariant; damaged data is an error
+```
+
+### How it works
+
+Each value splits into its low `l = ⌊log₂(max/n)⌋` bits and the rest. The low
+parts sit packed, `l` bits each. The high parts go in unary into a bit
+vector: value `i` sets bit `i + (v >> l)`. That vector holds `n` ones and
+about `max >> l ≤ 2n` zeros, so it costs about 2 bits per value.
+
+`Get(i)` finds the `i`-th one (select₁), and its position minus `i` is the
+high part. `NextGEQ(x)` finds where the bucket `x >> l` starts (select₀) and
+scans that bucket only. Both selects start from a sample every 256 ones or
+zeros, then count bits a word at a time.
+
+### Size and speed
+
+One million values below 2³⁶ on an Apple M4 Pro
+(`go test -bench . ./pkg/eliasfano`):
+
+| | |
+|---|---:|
+| Size | 18.05 bits per value, 2.26 MB (`[]uint64`: 64 bits, 8 MB) |
+| `Get` | 35 ns |
+| `NextGEQ` | 44 ns |
+| `All`, whole sequence | 3.7 ms (3.7 ns per value) |
+
+At 100,000 values below 2³² the test suite measures 17.3 bits per value; the
+bound is 2 + log₂(2³²/10⁵) ≈ 17.4.
+
+### Format and limits
+
+The encoding is little-endian: a header (magic, count, high-bit length, low
+width) and the two arrays of 64-bit words. `Load` copies the words, rebuilds
+the select samples and checks the sizes, the bit counts, the padding and
+that values never decrease, so a damaged input never yields a sequence that
+panics or answers wrong. `Seq` is immutable and safe for concurrent use.
+
 ## Development
 
 Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
@@ -114,7 +171,7 @@ Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
 ```sh
 mise run install   # bun install: turbo
 mise run ci        # lint and test every module, through turbo
-mise run fuzz      # FuzzBuild and FuzzLoad of pkg/marisa
+mise run fuzz      # FuzzNew and FuzzLoad of pkg/eliasfano
 mise run compare -- /usr/share/dict/words
 ```
 

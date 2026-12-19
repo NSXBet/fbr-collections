@@ -20,8 +20,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: pkg/marisa/go.mod
-      - name: Library
+      - name: marisa
         working-directory: pkg/marisa
+        run: go vet ./... && go test -race ./...
+      - name: eliasfano
+        working-directory: pkg/eliasfano
         run: go vet ./... && go test -race ./...
       - name: CLI
         working-directory: apps/cli
@@ -52,3 +55,8 @@ jobs:
           sudo apt-get install -y qemu-user >/dev/null
           GOARCH=s390x go test -c -o /tmp/marisa-s390x.test .
           qemu-s390x /tmp/marisa-s390x.test -test.short
+      - working-directory: pkg/eliasfano
+        run: |
+          GOARCH=386 go test ./...
+          GOARCH=s390x go test -c -o /tmp/eliasfano-s390x.test .
+          qemu-s390x /tmp/eliasfano-s390x.test -test.short
