@@ -387,7 +387,7 @@ func (t *Trie) check() error {
 		if L+1 < len(t.levels) {
 			limit = uint64(len(t.levels[L+1].labels))
 		}
-		for v, k := 1, 0; v < nodes; v++ {
+		for v, k := 1, 0; L > 0 && v < nodes; v++ { // level 0's links: checkOrder
 			if !lv.link.get(v) {
 				continue
 			}
@@ -457,11 +457,19 @@ func (t *Trie) checkOrder() error {
 		}
 		c := lv.labels[v]
 		if lv.link.get(int(v)) {
+			// The range check of check's link loop, done here so the walk
+			// reads each link and its first byte once.
 			x := lv.extras.get(k)<<8 | uint32(c) // linkOf without the rank
 			k++
 			if len(t.levels) > 1 {
+				if x == 0 || uint64(x) >= uint64(len(t.levels[1].labels)) {
+					return fmt.Errorf("level 0: link %d out of range", x)
+				}
 				c = t.firstByte(1, x)
 			} else {
+				if uint64(x) >= uint64(len(t.tail.buf)) || !t.tail.startsEdge(x) {
+					return fmt.Errorf("level 0: link %d out of range or to an empty tail string", x)
+				}
 				c = t.tail.first(x)
 			}
 		}
