@@ -215,7 +215,7 @@ Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
 mise run install   # bun install: turbo
 mise run ci        # lint, test and build every module and app, through turbo
 mise run docs      # the docs site (apps/docs) with live reload
-mise run fuzz      # FuzzNew and FuzzLoad of pkg/eliasfano
+mise run fuzz      # every fuzz target of pkg/marisa and pkg/eliasfano
 mise run compare -- /usr/share/dict/words
 ```
 

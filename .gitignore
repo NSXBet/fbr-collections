@@ -1,5 +1,4 @@
 *.dic
-/pkg/marisa/testdata/fuzz/
 node_modules/
 .turbo/
 *.test

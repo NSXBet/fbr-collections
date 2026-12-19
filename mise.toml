@@ -36,11 +36,12 @@ description = "Fail on what must not be published: binaries, registry URLs, e-ma
 run = "sh scripts/public-check.sh origin/main"
 
 [tasks.fuzz]
-description = "Fuzz New and Load of eliasfano for FUZZTIME each (default 1m)"
-dir = "pkg/eliasfano"
+description = "Fuzz every Fuzz target of marisa and eliasfano for FUZZTIME each (default 1m)"
 run = [
-  "go test -run x -fuzz ^FuzzNew$ -fuzztime ${FUZZTIME:-1m} .",
-  "go test -run x -fuzz ^FuzzLoad$ -fuzztime ${FUZZTIME:-1m} .",
+  "go test -run x -fuzz ^FuzzBuild$ -fuzztime ${FUZZTIME:-1m} ./pkg/marisa",
+  "go test -run x -fuzz ^FuzzLoad$ -fuzztime ${FUZZTIME:-1m} ./pkg/marisa",
+  "go test -run x -fuzz ^FuzzNew$ -fuzztime ${FUZZTIME:-1m} ./pkg/eliasfano",
+  "go test -run x -fuzz ^FuzzLoad$ -fuzztime ${FUZZTIME:-1m} ./pkg/eliasfano",
 ]
 
 [tasks.compare]
