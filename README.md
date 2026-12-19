@@ -26,9 +26,6 @@ go get github.com/NSXBet/fbr-collections/pkg/marisa
 go get github.com/NSXBet/fbr-collections/pkg/eliasfano
 ```
 
-While the repository is private, set
-`GOPRIVATE=github.com/NSXBet/*` and give git access to GitHub.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-marisa-dark.svg">
   <img src="docs/assets/section-marisa-light.svg" alt="marisa" width="100%">

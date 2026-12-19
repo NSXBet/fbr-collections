@@ -31,6 +31,10 @@ run = "gofmt -w pkg apps"
 description = "Fail on unformatted Go code"
 run = 'test -z "$(gofmt -l pkg apps)" || { gofmt -l pkg apps; exit 1; }'
 
+[tasks.public-check]
+description = "Fail on what must not be published: binaries, registry URLs, e-mails, local paths, non-noreply commits"
+run = "sh scripts/public-check.sh origin/main"
+
 [tasks.fuzz]
 description = "Fuzz New and Load of eliasfano for FUZZTIME each (default 1m)"
 dir = "pkg/eliasfano"
@@ -42,4 +46,4 @@ run = [
 [tasks.compare]
 description = "Size, speed and answers against vellum: mise run compare -- FILE..."
 dir = "apps/bench"
-run = "GOPRIVATE=github.com/NSXBet/* go run ./cmd/compare"
+run = "go run ./cmd/compare"
