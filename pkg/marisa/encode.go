@@ -387,13 +387,17 @@ func (t *Trie) check() error {
 		if L+1 < len(t.levels) {
 			limit = uint64(len(t.levels[L+1].labels))
 		}
-		for v := 1; v < nodes; v++ {
+		for v, k := 1, 0; v < nodes; v++ {
 			if !lv.link.get(v) {
 				continue
 			}
-			x := uint64(lv.linkOf(uint32(v)))
+			x := uint64(lv.extras.get(k))<<8 | uint64(lv.labels[v]) // linkOf without the rank
+			k++
 			if x >= limit || (L+1 < len(t.levels) && x == 0) {
 				return fmt.Errorf("level %d: link %d out of range", L, x)
+			}
+			if L+1 == len(t.levels) && !t.tail.startsEdge(uint32(x)) {
+				return fmt.Errorf("level %d: link %d to an empty tail string", L, x)
 			}
 		}
 		for _, e := range lv.cache {
@@ -431,6 +435,65 @@ func (t *Trie) check() error {
 		}
 	} else if t.tail.ends.n != len(t.tail.buf) || (len(t.tail.buf) > 0 && !t.tail.ends.get(len(t.tail.buf)-1)) {
 		return fmt.Errorf("binary tail ends do not match")
+	}
+	if len(t.levels) > 0 {
+		return t.checkOrder() // reads edges, so it runs after every bound above
+	}
+	return nil
+}
+
+// checkOrder checks what Lookup relies on and the shape alone does not give:
+// siblings on level 0 in strictly increasing order of first byte, and cache
+// entries that agree with the trie. It runs after the range and tail checks,
+// so every link and tail string it reads is in bounds.
+func (t *Trie) checkOrder() error {
+	lv := &t.levels[0]
+	// Node v is the v-th 1 of the LOUDS; a 1 right after a 1 is its sibling.
+	v, k, prev, sib := uint32(0), 0, byte(0), false
+	for p := 0; p < lv.louds.n; p++ {
+		if !lv.louds.get(p) {
+			sib = false
+			continue
+		}
+		c := lv.labels[v]
+		if lv.link.get(int(v)) {
+			x := lv.extras.get(k)<<8 | uint32(c) // linkOf without the rank
+			k++
+			if len(t.levels) > 1 {
+				c = t.firstByte(1, x)
+			} else {
+				c = t.tail.first(x)
+			}
+		}
+		if sib && prev >= c {
+			return fmt.Errorf("level 0: siblings out of order")
+		}
+		v, prev, sib = v+1, c, true
+	}
+	for L := range t.levels {
+		lv := &t.levels[L]
+		if len(lv.cache) > 0 && lv.up != (L > 0) {
+			// child reads level 0 down and matchUp reads the others up.
+			return fmt.Errorf("level %d: cache in the wrong direction", L)
+		}
+		for _, e := range lv.cache {
+			if e.from == noNode {
+				continue
+			}
+			if !lv.up {
+				if lv.parentSlow(e.to) != e.from || uint32(t.firstByte(L, e.to)) != e.x {
+					return fmt.Errorf("level %d: cache entry does not match the trie", L)
+				}
+				continue
+			}
+			x := uint32(lv.labels[e.from])
+			if lv.link.get(int(e.from)) {
+				x = cacheLinked | lv.linkOf(e.from)
+			}
+			if e.from == 0 || lv.parentSlow(e.from) != e.to || e.x != x {
+				return fmt.Errorf("level %d: cache entry does not match the trie", L)
+			}
+		}
 	}
 	return nil
 }
