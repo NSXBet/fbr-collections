@@ -416,11 +416,6 @@ func (t *Trie) check() error {
 			}
 		}
 	}
-	if len(t.levels) > 0 {
-		if err := t.checkOrder(); err != nil {
-			return err
-		}
-	}
 	if len(t.levels) > 0 && t.numKeys == 0 {
 		return fmt.Errorf("levels without keys")
 	}
@@ -441,13 +436,16 @@ func (t *Trie) check() error {
 	} else if t.tail.ends.n != len(t.tail.buf) || (len(t.tail.buf) > 0 && !t.tail.ends.get(len(t.tail.buf)-1)) {
 		return fmt.Errorf("binary tail ends do not match")
 	}
+	if len(t.levels) > 0 {
+		return t.checkOrder() // reads edges, so it runs after every bound above
+	}
 	return nil
 }
 
 // checkOrder checks what Lookup relies on and the shape alone does not give:
 // siblings on level 0 in strictly increasing order of first byte, and cache
-// entries that agree with the trie. It runs after the range checks, so every
-// link it follows is in bounds.
+// entries that agree with the trie. It runs after the range and tail checks,
+// so every link and tail string it reads is in bounds.
 func (t *Trie) checkOrder() error {
 	lv := &t.levels[0]
 	// Node v is the v-th 1 of the LOUDS; a 1 right after a 1 is its sibling.
