@@ -140,14 +140,14 @@ class Card:
 
 
 def hero(theme):
-    c = Card(1200, 540, theme, 'fbr-collections: compact data structures in pure Go, one module each. MARISA trie, Elias-Fano. No cgo. MIT.')
+    c = Card(1200, 540, theme, 'fbr-collections: compact data structures in pure Go, one module each. MARISA trie, Elias-Fano. MIT.')
     width = c.measure('fbr-collections', 76, 'bold')
     x = (1200-width-82)/2
     c.mark(x+22, 118, 1.5)
     c.text('fbr-collections', x+82, 163, 76, 'bold')
     c.text('Compact data structures in pure Go,', 600, 251, 43, 'serif', anchor='middle')
     c.text('one module each.', 600, 305, 43, 'italic', anchor='middle')
-    c.text('Tries and integer sequences, in a fraction of the space. No cgo.', 600, 365, 25, 'serif', 'muted', 'middle')
+    c.text('Tries and integer sequences, in a fraction of the space.', 600, 365, 25, 'serif', 'muted', 'middle')
     c.line(552, 398, 648, 398, 'ink', 2)
     chips = ['MARISA trie', 'Elias-Fano', 'pure Go', 'MIT']
     widths = [c.measure(t, 17, 'mono') + 36 for t in chips]
