@@ -226,3 +226,13 @@ func (t *tail) first(off uint32) byte {
 }
 
 func stringBytes(s string) []byte { return unsafe.Slice(unsafe.StringData(s), len(s)) }
+
+// startsEdge reports whether a non-empty string starts at off, with a first
+// code that first can read: an edge is never empty.
+func (t *tail) startsEdge(off uint32) bool {
+	if f := t.fsst; f != nil {
+		c := t.buf[off]
+		return c == fsstEscape || (c != fsstEnd && f.n[c] > 0)
+	}
+	return !t.text || t.buf[off] != 0
+}
