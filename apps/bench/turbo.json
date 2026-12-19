@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "command": ["go", "test", "-count=1", "./..."]
+    },
+    "lint": {
+      "command": ["sh", "-c", "go vet ./... && test -z \"$(gofmt -l .)\""]
+    }
+  }
+}

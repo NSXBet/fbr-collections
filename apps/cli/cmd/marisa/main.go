@@ -19,7 +19,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/NSXBet/go-marisa-trie/packages/marisa"
+	"github.com/NSXBet/fbr-collections/pkg/marisa"
 )
 
 func main() {
