@@ -1,7 +1,11 @@
 # fbr-collections
 
-Data structures and the algorithms behind them, in pure Go: no cgo, no
-dependencies. Each one is its own Go module under `pkg/`.
+Compact data structures and the algorithms behind them, in pure Go: no
+cgo, no dependencies. Each one is its own Go module under `pkg/`, versioned
+and imported on its own.
+
+Today the repo holds one structure, the MARISA trie. More will join it
+under `pkg/` as they are needed.
 
 | Package | What it is |
 |---|---|
