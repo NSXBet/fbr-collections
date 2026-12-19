@@ -40,6 +40,11 @@ func check(t *testing.T, vals []uint64) {
 			if g := s.Get(i); g != v {
 				t.Fatalf("Get(%d) = %d, want %d", i, g, v)
 			}
+			if i+1 < len(vals) {
+				if a, b := s.Pair(i); a != v || b != vals[i+1] {
+					t.Fatalf("Pair(%d) = %d, %d; want %d, %d", i, a, b, v, vals[i+1])
+				}
+			}
 		}
 		probes := []uint64{0, 1, math.MaxUint64, math.MaxUint64 - 1}
 		for _, v := range vals {
@@ -124,6 +129,46 @@ func TestGetPanicsOutOfRange(t *testing.T) {
 				}
 			}()
 			s.Get(i)
+		}()
+	}
+}
+
+// The word-at-a-time samples match a bit-at-a-time scan.
+func TestSamples(t *testing.T) {
+	r := rand.New(rand.NewPCG(13, 14))
+	for _, n := range []int{1, 255, 256, 257, 5000, 70000} {
+		s, _ := New(sortedRandom(r, n, uint64(n)*3))
+		var w1, w0 []int
+		ones, zeros := 0, 0
+		for p := 0; p < s.nbits; p++ {
+			if s.highs[p/64]>>(p%64)&1 == 1 {
+				if ones%sampleRate == 0 {
+					w1 = append(w1, p)
+				}
+				ones++
+			} else {
+				if zeros%sampleRate == 0 {
+					w0 = append(w0, p)
+				}
+				zeros++
+			}
+		}
+		if !slices.Equal(s.sel1, w1) || !slices.Equal(s.sel0, w0) {
+			t.Fatalf("n=%d: samples differ from a bit scan", n)
+		}
+	}
+}
+
+func TestPairPanicsOutOfRange(t *testing.T) {
+	s, _ := New([]uint64{1, 2})
+	for _, i := range []int{-1, 1} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("Pair(%d) did not panic", i)
+				}
+			}()
+			s.Pair(i)
 		}()
 	}
 }

@@ -76,6 +76,17 @@ func (s *Seq) Get(i int) uint64 {
 	return s.value(i, s.select1(i))
 }
 
+// Pair returns the i-th and the (i+1)-th values with one select, for a
+// sequence of ends where row i spans [Get(i), Get(i+1)). It panics if i+1
+// is out of range.
+func (s *Seq) Pair(i int) (uint64, uint64) {
+	if i < 0 || i+1 >= s.n {
+		panic(fmt.Sprintf("eliasfano: pair %d out of range [0,%d)", i, s.n-1))
+	}
+	p := s.select1(i)
+	return s.value(i, p), s.value(i+1, s.nextOne(p+1))
+}
+
 // NextGEQ returns the index and value of the first value at or above x.
 // ok is false when every value is below x; i is then Len().
 func (s *Seq) NextGEQ(x uint64) (i int, v uint64, ok bool) {
@@ -203,10 +214,7 @@ func selectBit(words []uint64, samples []int, i int, inverted bool) int {
 	word &^= 1<<(p%64) - 1
 	for {
 		if c := bits.OnesCount64(word); r < c {
-			for ; r > 0; r-- {
-				word &= word - 1
-			}
-			return w*64 + bits.TrailingZeros64(word)
+			return w*64 + selectInWord(word, r)
 		} else {
 			r -= c
 		}
@@ -218,23 +226,36 @@ func selectBit(words []uint64, samples []int, i int, inverted bool) int {
 	}
 }
 
-// sample records the position of every sampleRate-th one and zero.
+// sample records the position of every sampleRate-th one and zero, a word
+// at a time: Load runs it on every sequence it reads.
 func (s *Seq) sample() {
 	s.sel1, s.sel0 = nil, nil
 	ones, zeros := 0, 0
-	for p := 0; p < s.nbits; p++ {
-		if s.highs[p/64]>>(p%64)&1 == 1 {
-			if ones%sampleRate == 0 {
-				s.sel1 = append(s.sel1, p)
-			}
-			ones++
-		} else {
-			if zeros%sampleRate == 0 {
-				s.sel0 = append(s.sel0, p)
-			}
-			zeros++
+	next1, next0 := 0, 0 // the counts at which the next samples fall
+	for w := range s.highs {
+		valid := min(64, s.nbits-w*64)
+		mask := ^uint64(0)
+		if valid < 64 {
+			mask = 1<<valid - 1
 		}
+		o, z := s.highs[w]&mask, ^s.highs[w]&mask
+		for c := bits.OnesCount64(o); next1 < ones+c; next1 += sampleRate {
+			s.sel1 = append(s.sel1, w*64+selectInWord(o, next1-ones))
+		}
+		for c := bits.OnesCount64(z); next0 < zeros+c; next0 += sampleRate {
+			s.sel0 = append(s.sel0, w*64+selectInWord(z, next0-zeros))
+		}
+		ones += bits.OnesCount64(o)
+		zeros += bits.OnesCount64(z)
 	}
+}
+
+// selectInWord returns the position of the k-th one of w, counted from 0.
+func selectInWord(w uint64, k int) int {
+	for ; k > 0; k-- {
+		w &= w - 1
+	}
+	return bits.TrailingZeros64(w)
 }
 
 func lowWords(n int, l uint) int {
@@ -324,11 +345,16 @@ func Load(data []byte) (*Seq, error) {
 	// Low bits out of order inside one high bucket would decode as a
 	// decreasing sequence, which every search here assumes away.
 	var prev uint64
-	for i, v := range s.All() {
-		if v < prev {
-			return nil, fmt.Errorf("%w: value %d decreases", ErrFormat, i)
+	i := 0
+	for w, word := range s.highs {
+		for ; word != 0; word &= word - 1 {
+			v := s.value(i, w*64+bits.TrailingZeros64(word))
+			if v < prev {
+				return nil, fmt.Errorf("%w: value %d decreases", ErrFormat, i)
+			}
+			prev = v
+			i++
 		}
-		prev = v
 	}
 	return s, nil
 }
