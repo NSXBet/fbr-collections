@@ -472,6 +472,10 @@ func (t *Trie) checkOrder() error {
 	}
 	for L := range t.levels {
 		lv := &t.levels[L]
+		if len(lv.cache) > 0 && lv.up != (L > 0) {
+			// child reads level 0 down and matchUp reads the others up.
+			return fmt.Errorf("level %d: cache in the wrong direction", L)
+		}
 		for _, e := range lv.cache {
 			if e.from == noNode {
 				continue
