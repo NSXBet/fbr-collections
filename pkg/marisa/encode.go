@@ -238,7 +238,11 @@ func (d *decoder) bitvec(withSel0, withSel1 bool) bitvec {
 		d.fail("bits set past the end of a bit vector")
 		return v
 	}
-	for _, w := range v.words[(v.n+63)>>6:] { // a whole last word leaves none partial
+	start := v.n >> 6 // n+63 could wrap on a 32-bit int
+	if v.n&63 != 0 {
+		start++ // the partial last word is checked above
+	}
+	for _, w := range v.words[start:] {
 		if w != 0 {
 			d.fail("bits set past the end of a bit vector")
 			return v
