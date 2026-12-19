@@ -3,7 +3,6 @@ module github.com/NSXBet/fbr-collections/apps/bench
 go 1.25.0
 
 require (
-	github.com/NSXBet/go-marisa-trie v0.0.0-20261219001415-06c70cea3f3d
 	github.com/NSXBet/fbr-collections/pkg/marisa v0.0.0
 	github.com/blevesearch/vellum v1.2.0
 )

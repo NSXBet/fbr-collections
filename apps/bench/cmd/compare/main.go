@@ -1,6 +1,5 @@
-// Command compare builds one key set with this module's trie, the earlier
-// line-by-line port of the C++ library, and a vellum FST, checks that they
-// answer the same, and prints size and speed.
+// Command compare builds one key set with this module's trie and a vellum
+// FST, checks that they answer the same, and prints size and speed.
 //
 //	compare FILE...   one key per line
 package main
@@ -16,7 +15,6 @@ import (
 	"time"
 
 	"github.com/NSXBet/fbr-collections/pkg/marisa"
-	port "github.com/NSXBet/go-marisa-trie"
 	"github.com/blevesearch/vellum"
 )
 
@@ -71,18 +69,6 @@ func main() {
 		must(err)
 		buildNew := time.Since(t0)
 
-		// the port (C++ semantics, default flags)
-		var ks port.Keyset
-		for _, k := range keys {
-			ks.PushBack(k, 1)
-		}
-		var pt port.Trie
-		t0 = time.Now()
-		must(pt.Build(&ks, 0))
-		buildPort := time.Since(t0)
-		var pbuf bytes.Buffer
-		must(pt.Write(&pbuf))
-
 		// vellum: key -> ID
 		var vbuf bytes.Buffer
 		t0 = time.Now()
@@ -97,14 +83,11 @@ func main() {
 		buildVellum := time.Since(t0)
 
 		// same answers
-		var a port.Agent
 		for _, q := range append(slices.Clone(queries), misses...) {
 			id, ok := nt.Lookup(q)
-			a.SetQueryBytes(q)
-			pok := pt.Lookup(&a)
 			_, vok, _ := fst.Get(q)
-			if ok != pok || ok != vok {
-				panic(fmt.Sprintf("%q: new %v port %v vellum %v", q, ok, pok, vok))
+			if ok != vok {
+				panic(fmt.Sprintf("%q: new %v vellum %v", q, ok, vok))
 			}
 			if ok && !bytes.Equal(nt.Key(id), q) {
 				panic(fmt.Sprintf("Key(%d) != %q", id, q))
@@ -120,7 +103,6 @@ func main() {
 		}
 		var sink int
 		lkNew := bench(func(q []byte) { id, _ := nt.Lookup(q); sink += id })
-		lkPort := bench(func(q []byte) { a.SetQueryBytes(q); pt.Lookup(&a); sink += a.Key().ID() })
 		lkVel := bench(func(q []byte) { v, _, _ := fst.Get(q); sink += int(v) })
 		ids := make([]int, len(queries))
 		for i, q := range queries {
@@ -132,12 +114,6 @@ func main() {
 			kb = nt.AppendKey(kb[:0], id)
 		}
 		rvNew := time.Since(t0)
-		t0 = time.Now()
-		for i := range ids {
-			a.SetQueryID(i)
-			must(pt.ReverseLookup(&a))
-		}
-		rvPort := time.Since(t0)
 		_ = sink
 
 		fmt.Printf("%-10s %10s %8s %10s %10s %10s\n", "", "bytes", "% text", "build", "lookup", "key(id)")
@@ -149,7 +125,6 @@ func main() {
 			fmt.Printf("%-10s %10d %7.1f%% %10s %10s %10s\n", name, size, 100*float64(size)/float64(raw), b.Round(time.Millisecond), per(l, len(queries)), rvs)
 		}
 		row("new", nt.SizeBytes(), buildNew, lkNew, rvNew)
-		row("port", pbuf.Len(), buildPort, lkPort, rvPort)
 		row("vellum", vbuf.Len(), buildVellum, lkVel, 0)
 	}
 }

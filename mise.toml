@@ -40,6 +40,6 @@ run = [
 ]
 
 [tasks.compare]
-description = "Size, speed and answers against the C++ port and vellum: mise run compare -- FILE..."
+description = "Size, speed and answers against vellum: mise run compare -- FILE..."
 dir = "apps/bench"
 run = "GOPRIVATE=github.com/NSXBet/* go run ./cmd/compare"

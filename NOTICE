@@ -1,0 +1,9 @@
+fbr-collections
+Copyright (c) 2026 NSXBet. Licensed under the MIT License (see LICENSE).
+
+pkg/marisa implements the MARISA trie (Matching Algorithm with Recursively
+Implemented StorAge) designed by Susumu Yata, from its published design.
+The original C++ library, marisa-trie, is at
+https://github.com/s-yata/marisa-trie, under BSD-2-Clause OR
+LGPL-2.1-or-later. pkg/marisa uses its own serialised format and shares no
+code with it.

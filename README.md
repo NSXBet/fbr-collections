@@ -101,15 +101,14 @@ t2, err := marisa.Load(data) // checks the whole structure, then uses data in pl
 ### Size and speed
 
 Apple M-series, Go 1.25, random lookups of every key
-(`mise run compare -- FILE...`). "C++ port" is a line-by-line Go port of
-marisa-trie 0.3.1 with its default settings, and vellum is the FST that
-fastvuln used for the same job. All three answer every lookup the same.
+(`mise run compare -- FILE...`). vellum is a Go FST, mapping each key to
+its ID; both answer every lookup the same.
 
-| Key set | keys | text | this module | C++ port | vellum |
-|---|---:|---:|---:|---:|---:|
-| English words | 235,976 | 2.49 MB | 767 KB, 366 ns | 743 KB, 322 ns | 1.50 MB, 246 ns |
-| Go module file paths | 65,579 | 4.91 MB | 460 KB, 1.31 µs | 491 KB, 1.08 µs | 633 KB, 0.79 µs |
-| npm package names | 229,306 | 4.99 MB | 1.45 MB, 701 ns | 1.49 MB, 608 ns | 2.79 MB, 357 ns |
+| Key set | keys | text | this module | vellum |
+|---|---:|---:|---:|---:|
+| English words | 235,976 | 2.49 MB | 767 KB, 366 ns | 1.50 MB, 246 ns |
+| Go module file paths | 65,579 | 4.91 MB | 460 KB, 1.31 µs | 633 KB, 0.79 µs |
+| npm package names | 229,306 | 4.99 MB | 1.45 MB, 701 ns | 2.79 MB, 357 ns |
 
 The numbers use `CacheDivisor: 128`; the default (256) is a little smaller
 and slower. With `Levels: 1` the npm set takes 1.81 MB and looks up in
@@ -228,8 +227,7 @@ figures. They are drawn from `pkg/marisa/testdata/explain.json`, a dump of a
 real trie that `go test -run TestExplain` keeps in step with the code; run it
 with `-update` after changing the layout.
 
-`apps/bench` depends on the C++ port (this repository's history at
-`06c70ce`) and on vellum; it is not part of CI.
+`apps/bench` depends on vellum; it is not part of CI.
 
 ### Releases
 
@@ -251,4 +249,4 @@ module is below 1.0, a breaking change (`!`) bumps the minor version.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE); [NOTICE](NOTICE) credits the MARISA design.

@@ -60,12 +60,10 @@
   ],
   "packages": {
     "pkg/marisa": {
-      "component": "pkg/marisa",
-      "release-as": "0.1.0"
+      "component": "pkg/marisa"
     },
     "pkg/eliasfano": {
-      "component": "pkg/eliasfano",
-      "release-as": "0.1.0"
+      "component": "pkg/eliasfano"
     }
   }
 }
