@@ -1,2 +1,5 @@
 *.dic
-/packages/marisa/testdata/fuzz/
+/pkg/marisa/testdata/fuzz/
+node_modules/
+.turbo/
+*.test

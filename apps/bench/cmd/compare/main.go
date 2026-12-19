@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/NSXBet/fbr-collections/pkg/marisa"
 	port "github.com/NSXBet/go-marisa-trie"
-	"github.com/NSXBet/go-marisa-trie/packages/marisa"
 	"github.com/blevesearch/vellum"
 )
 

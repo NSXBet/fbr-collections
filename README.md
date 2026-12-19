@@ -1,4 +1,17 @@
-# go-marisa-trie
+# fbr-collections
+
+Compact data structures and the algorithms behind them, in pure Go: no
+cgo, no dependencies. Each one is its own Go module under `pkg/`, versioned
+and imported on its own.
+
+Today the repo holds one structure, the MARISA trie. More will join it
+under `pkg/` as they are needed.
+
+| Package | What it is |
+|---|---|
+| [`pkg/marisa`](pkg/marisa) | MARISA trie: a static, space-efficient string dictionary |
+
+## marisa
 
 A static, space-efficient string dictionary for Go: a MARISA trie
 (Matching Algorithm with Recursively Implemented StorAge), written from the
@@ -10,7 +23,7 @@ with a prefix, and ASCII-case-insensitive lookups. The dictionary loads from
 a byte slice in place, so a memory-mapped file is ready to query at once.
 
 ```go
-import "github.com/NSXBet/go-marisa-trie/packages/marisa"
+import "github.com/NSXBet/fbr-collections/pkg/marisa"
 
 t, _ := marisa.BuildStrings([]string{"app", "apple", "apply"}, nil)
 id, ok := t.LookupString("apple") // 1, true (IDs are not in key order)
@@ -23,7 +36,7 @@ data, _ := t.MarshalBinary()
 t2, err := marisa.Load(data) // checks the whole structure, then uses data in place
 ```
 
-## How it works
+### How it works
 
 - **Patricia trie in LOUDS order.** Nodes are numbered breadth first. One
   bit vector spells the tree: for each node, a 1 per child, then a 0. The
@@ -57,7 +70,7 @@ t2, err := marisa.Load(data) // checks the whole structure, then uses data in pl
   - `EqualFold` walks both cases of each byte with pruning, linear in the
     key length.
 
-## Size and speed
+### Size and speed
 
 Apple M-series, Go 1.25, random lookups of every key
 (`mise run compare -- FILE...`). "C++ port" is a line-by-line Go port of
@@ -75,17 +88,17 @@ and slower. With `Levels: 1` the npm set takes 1.81 MB and looks up in
 451 ns. More levels and a smaller cache save space; fewer levels and a
 bigger cache save time.
 
-## Command line
+### Command line
 
 ```sh
-go install github.com/NSXBet/go-marisa-trie/apps/cli/cmd/marisa@latest
+go install github.com/NSXBet/fbr-collections/apps/cli/cmd/marisa@latest
 marisa build -o words.dic /usr/share/dict/words
 echo apple | marisa lookup words.dic
 marisa predict -n 5 words.dic <<< app
 marisa dump words.dic | head
 ```
 
-## Format and limits
+### Format and limits
 
 The serialised form is little-endian on every host and 8-byte aligned
 section by section, so `Load` uses the data in place on little-endian
@@ -95,9 +108,13 @@ format. A trie holds up to 2³² − 2 nodes per level and a tail of up to
 
 ## Development
 
+Turborepo runs the tasks of every Go module in `go.work` (`pkg/*`,
+`apps/*`); each module's `turbo.json` says how.
+
 ```sh
-mise run test      # vet and race tests: library and CLI
-mise run fuzz      # FuzzBuild and FuzzLoad
+mise run install   # bun install: turbo
+mise run ci        # lint and test every module, through turbo
+mise run fuzz      # FuzzBuild and FuzzLoad of pkg/marisa
 mise run compare -- /usr/share/dict/words
 ```
 

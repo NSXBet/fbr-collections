@@ -1,10 +1,10 @@
-module github.com/NSXBet/go-marisa-trie/apps/bench
+module github.com/NSXBet/fbr-collections/apps/bench
 
 go 1.25.0
 
 require (
 	github.com/NSXBet/go-marisa-trie v0.0.0-20261219001415-06c70cea3f3d
-	github.com/NSXBet/go-marisa-trie/packages/marisa v0.0.0
+	github.com/NSXBet/fbr-collections/pkg/marisa v0.0.0
 	github.com/blevesearch/vellum v1.2.0
 )
 
@@ -14,4 +14,4 @@ require (
 	golang.org/x/sys v0.40.0 // indirect
 )
 
-replace github.com/NSXBet/go-marisa-trie/packages/marisa => ../../packages/marisa
+replace github.com/NSXBet/fbr-collections/pkg/marisa => ../../pkg/marisa

@@ -19,9 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: packages/marisa/go.mod
+          go-version-file: pkg/marisa/go.mod
       - name: Library
-        working-directory: packages/marisa
+        working-directory: pkg/marisa
         run: go vet ./... && go test -race ./...
       - name: CLI
         working-directory: apps/cli
@@ -35,8 +35,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: packages/marisa/go.mod
-      - run: test -z "$(gofmt -l packages apps)"
+          go-version-file: pkg/marisa/go.mod
+      - run: test -z "$(gofmt -l pkg apps)"
 
   # 32-bit and big-endian: the format is little-endian on every host.
   cross:
@@ -45,8 +45,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: packages/marisa/go.mod
-      - working-directory: packages/marisa
+          go-version-file: pkg/marisa/go.mod
+      - working-directory: pkg/marisa
         run: |
           GOARCH=386 go test ./...
           sudo apt-get install -y qemu-user >/dev/null

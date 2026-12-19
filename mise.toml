@@ -1,24 +1,33 @@
 [tools]
 go = "1.25.0"
+bun = "1.4.5"
+
+[tasks.install]
+description = "Install turbo"
+run = "bun install --frozen-lockfile"
+
+[tasks.ci]
+description = "Lint and test every module through turbo"
+run = "bunx turbo run lint test"
 
 [tasks.test]
 description = "Vet and test the library and the CLI"
 run = [
-  "cd packages/marisa && go vet ./... && go test -race ./...",
+  "cd pkg/marisa && go vet ./... && go test -race ./...",
   "cd apps/cli && go vet ./... && go test ./...",
 ]
 
 [tasks.fmt]
 description = "Format the Go code"
-run = "gofmt -w packages apps"
+run = "gofmt -w pkg apps"
 
 [tasks.lint]
 description = "Fail on unformatted Go code"
-run = 'test -z "$(gofmt -l packages apps)" || { gofmt -l packages apps; exit 1; }'
+run = 'test -z "$(gofmt -l pkg apps)" || { gofmt -l pkg apps; exit 1; }'
 
 [tasks.fuzz]
 description = "Fuzz Build and Load for FUZZTIME each (default 1m)"
-dir = "packages/marisa"
+dir = "pkg/marisa"
 run = [
   "go test -run x -fuzz FuzzBuild -fuzztime ${FUZZTIME:-1m} .",
   "go test -run x -fuzz FuzzLoad -fuzztime ${FUZZTIME:-1m} .",

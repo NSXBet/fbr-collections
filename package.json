@@ -1,0 +1,12 @@
+{
+  "name": "fbr-collections",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "test": "turbo run test",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13"
+  }
+}
