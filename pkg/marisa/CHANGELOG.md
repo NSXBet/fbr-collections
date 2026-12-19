@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/NSXBet/fbr-collections/compare/pkg/marisa/v0.1.2...pkg/marisa/v0.1.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **marisa:** refuse padding bits after a whole last word and an upward mark with no cache ([#5](https://github.com/NSXBet/fbr-collections/issues/5)) ([58959a0](https://github.com/NSXBet/fbr-collections/commit/58959a0ba58a2c4872327e67c14cef27bfd0ade2))
+
 ## [0.1.2](https://github.com/NSXBet/fbr-collections/compare/pkg/marisa/v0.1.1...pkg/marisa/v0.1.2) (2026-12-19)
 
 
