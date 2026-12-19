@@ -20,18 +20,18 @@ concurrency:
 jobs:
   purge:
     runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
       - name: wait for notes pushed right after the branch
         if: github.event_name == 'push'
         run: sleep 60
       - name: delete refs/notes/*
         run: |
-          refs=$(gh api "repos/$REPO/git/matching-refs/notes/" --jq '.[].ref')
+          refs=$(git ls-remote origin 'refs/notes/*' | cut -f2)
           for ref in $refs; do
             echo "deleting $ref"
-            gh api -X DELETE "repos/$REPO/git/${ref#refs/}"
+            git push origin --delete "$ref"
           done
-          echo "notes refs left: $(gh api "repos/$REPO/git/matching-refs/notes/" --jq length)"
+          echo "notes refs left: $(git ls-remote origin 'refs/notes/*' | wc -l)"
