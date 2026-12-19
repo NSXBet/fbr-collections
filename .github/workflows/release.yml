@@ -1,0 +1,32 @@
+name: release
+
+# release-please keeps one release PR for the modules under pkg/, from
+# Conventional Commits; merging it tags pkg/<name>/vX.Y.Z and writes the
+# GitHub Release.
+# Runs the CLI with npx: the org allows only GitHub-owned and nsxbet actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    env:
+      # A PR opened with GITHUB_TOKEN does not trigger CI; set RELEASE_TOKEN
+      # (GitHub App or bot token) so the release PR gets its checks.
+      GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: tag merged release PRs
+        run: npx --yes release-please@17.13.1 github-release --token "$GITHUB_TOKEN" --repo-url "$REPO"
+      - name: open or update release PRs
+        run: npx --yes release-please@17.13.1 release-pr --token "$GITHUB_TOKEN" --repo-url "$REPO"

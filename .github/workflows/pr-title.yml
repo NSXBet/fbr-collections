@@ -1,0 +1,23 @@
+name: pr-title
+
+# Squash merges make the PR title the commit release-please reads; a title
+# outside Conventional Commits drops the change from the changelog.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  conventional:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|refactor|docs|test|build|ci|chore|revert|deps)(\([a-z0-9/_-]+\))?!?: .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$re"; then
+            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(marisa): add X'. Got: $TITLE"
+            exit 1
+          fi

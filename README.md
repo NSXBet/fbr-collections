@@ -231,6 +231,19 @@ with `-update` after changing the layout.
 `apps/bench` depends on the C++ port (this repository's history at
 `06c70ce`) and on vellum; it is not part of CI.
 
+### Releases
+
+Each module under `pkg/` is versioned on its own, with tags such as
+`pkg/marisa/v0.1.0`. [release-please](https://github.com/googleapis/release-please)
+reads the Conventional Commits on `main` and keeps one release PR open: for
+each module with user-facing changes, its `CHANGELOG.md` and next version.
+Merging that PR tags each module and writes its GitHub Release; the Go proxy
+picks the tags up.
+
+A squash merge makes the PR title the commit, so CI checks that the title
+follows Conventional Commits too (`feat(marisa): …`, `fix(eliasfano): …`). While a
+module is below 1.0, a breaking change (`!`) bumps the minor version.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-license-dark.svg">
   <img src="docs/assets/section-license-light.svg" alt="License" width="100%">
