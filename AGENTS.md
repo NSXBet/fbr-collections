@@ -31,9 +31,11 @@ e-mail addresses, local machine paths, and commits whose author, committer or
 - **Clean-room code.** Implement from papers and published designs. Credit
   the design in `NOTICE`; bring in no code, test data or dumps from another
   implementation.
-- **Agent tooling.** Keep authorship notes local: run
-  `git-ai config --add exclude_repositories .` in your clone, so `git-ai`
-  pushes no `refs/notes/ai` (they carry your e-mail and session IDs).
+- **Agent tooling.** git notes stay out of the published history. `git-ai`
+  pushes `refs/notes/ai` after every push whatever its config says, so the
+  `purge-notes` workflow deletes `refs/notes/*` a minute after each push to
+  `main` and every 30 minutes. Keep prompts out of those notes in the
+  meantime: `git-ai config --add exclude_prompts_in_repositories "https://github.com/NSXBet/fbr-collections*"`.
 
 ## Workflow
 
