@@ -1,0 +1,30 @@
+[tools]
+go = "1.25.0"
+
+[tasks.test]
+description = "Vet and test the library and the CLI"
+run = [
+  "cd packages/marisa && go vet ./... && go test -race ./...",
+  "cd apps/cli && go vet ./... && go test ./...",
+]
+
+[tasks.fmt]
+description = "Format the Go code"
+run = "gofmt -w packages apps"
+
+[tasks.lint]
+description = "Fail on unformatted Go code"
+run = 'test -z "$(gofmt -l packages apps)" || { gofmt -l packages apps; exit 1; }'
+
+[tasks.fuzz]
+description = "Fuzz Build and Load for FUZZTIME each (default 1m)"
+dir = "packages/marisa"
+run = [
+  "go test -run x -fuzz FuzzBuild -fuzztime ${FUZZTIME:-1m} .",
+  "go test -run x -fuzz FuzzLoad -fuzztime ${FUZZTIME:-1m} .",
+]
+
+[tasks.compare]
+description = "Size, speed and answers against the C++ port and vellum: mise run compare -- FILE..."
+dir = "apps/bench"
+run = "GOPRIVATE=github.com/NSXBet/* go run ./cmd/compare"
